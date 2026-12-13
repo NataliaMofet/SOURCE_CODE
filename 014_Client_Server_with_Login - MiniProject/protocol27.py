@@ -17,7 +17,7 @@ VALID_COMMANDS = ["DIR", "DELETE", "COPY", "EXECUTE", "TAKE_SCREENSHOT", "SEND_P
 # SEND_PHOTO
 
 def check_cmd(data):
-    """Check if the command is defined in the protocol (e.g RAND, NAME, TIME, EXIT)"""
+    """Check if the command is defined in the protocol (e.g DIR, COPY, DELETE etc)"""
     if data.upper() in VALID_COMMANDS:
         return True
     else:
