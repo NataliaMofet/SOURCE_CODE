@@ -24,6 +24,25 @@ class Db_manager:
         )
 
 
+    def user_exists(self, table_name, login_email):
+        """Return True if a client with this login is already registered"""
+        self.cursor.execute(
+            f"SELECT 1 FROM {table_name} WHERE login_email = ?",
+            (login_email,)
+        )
+        return self.cursor.fetchone() is not None
+
+
+    def check_login(self, table_name, login_email, password):
+        """Return True if a client with this login and password exists in the table"""
+        self.cursor.execute(
+            f"SELECT 1 FROM {table_name} WHERE login_email = ? AND password = ?",
+            (login_email, password)
+        )
+        # fetchone() returns one row, or None if nothing was found
+        return self.cursor.fetchone() is not None
+
+
     def get_all_records(self, table_name):
         self.cursor.execute(f"SELECT * FROM {table_name}")
         return self.cursor.fetchall()

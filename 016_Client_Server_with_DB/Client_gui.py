@@ -128,9 +128,20 @@ class Client_gui:
 
             # take ip and port from text fields, and connect to the specified server host
             ip = self.ip_entry.get().strip()
-            port = int(self.port_entry.get().strip())
+            try:
+                port = int(self.port_entry.get().strip())
+            except ValueError:
+                messagebox.showerror("Wrong port", "Port must be a number, for example 8820.")
+                return
+
             self.client_bl = Client_bl(ip, port)
-            self.client_bl.connect()
+            try:
+                self.client_bl.connect()
+            except OSError as error:
+                # e.g. ConnectionRefusedError: the server is not started
+                messagebox.showerror("Connection error", f"Cannot connect to {ip}:{port}\n{error}")
+                self.client_bl = None
+                return
 
             self.ip_entry.config(state="disabled")
             self.port_entry.config(state="disabled")
@@ -146,10 +157,24 @@ class Client_gui:
     def on_click_send(self):
 
         txt = self.message_var.get()
-        self.client_bl.send_data(txt)
+        txt = self.send_and_receive(txt)
+        if txt is None:
+            return
 
-        txt = self.client_bl.receive_data()
         self.response_var.set(txt)
+
+    def send_and_receive(self, data):
+        """Send a request and return the server response, or None if an error happened"""
+        try:
+            self.client_bl.send_data(data)
+            return self.client_bl.receive_data()
+        except ValueError as error:
+            # e.g. the message is longer than 9999 bytes (see protocol27.create_request)
+            messagebox.showerror("Error", str(error))
+        except OSError as error:
+            # e.g. the server was stopped and closed the connection
+            messagebox.showerror("Connection error", str(error))
+        return None
 
     def on_click_registration(self):
         # Open the "Login" window (Toplevel) on top of the main client window.
@@ -180,10 +205,9 @@ class Client_gui:
             return
 
         # ??? add comment here
-        self.client_bl.send_data(data)
-
-        # ??? add comment here
-        txt = self.client_bl.receive_data()
+        txt = self.send_and_receive(data)
+        if txt is None:
+            return
 
         # ??? add comment here
         self.response_var.set(txt)

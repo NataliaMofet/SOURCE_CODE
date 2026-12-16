@@ -1,5 +1,6 @@
 import tkinter as tk
 from tkinter import *
+from tkinter import messagebox
 
 BTN_IMAGE = "Images/GUI_button.png"
 BG_IMAGE = "Images/GUI_BG.png"
@@ -81,9 +82,20 @@ class Login_gui:
     def run(self):
         self._this_wnd.mainloop()
 
+    def check_input(self):
+        """Return True if login and password are not empty and have no spaces"""
+        if self._login == "" or self._pw == "" or " " in self._login or " " in self._pw:
+            messagebox.showwarning("Wrong input",
+                                   "Login and password must not be empty and must not contain spaces.",
+                                   parent=self._this_wnd)
+            return False
+        return True
+
     def on_click_register(self):
         self._login = self._entry_login.get()
         self._pw = self._entry_pw.get()
+        if not self.check_input():
+            return
         data = "REGISTER " + self._login + " " + self._pw
 
         if self.callback_register:
@@ -92,6 +104,8 @@ class Login_gui:
     def on_click_login(self):
         self._login = self._entry_login.get()
         self._pw = self._entry_pw.get()
+        if not self.check_input():
+            return
         data = "LOGIN " +self._login + " " + self._pw
 
         if self.callback_login:

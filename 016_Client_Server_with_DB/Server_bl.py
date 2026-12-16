@@ -119,13 +119,13 @@ class Server_bl:
 			while not self.stop_requested.is_set():
 
 				# read the header
-				header = client_socket.recv(protocol27.HEADER_SIZE)
+				header = protocol27.recv_exact(client_socket, protocol27.HEADER_SIZE)
 				if not header:
 					break
 
 				# read request itself
 				length = int(header.decode("utf-8"))
-				data = client_socket.recv(length).decode()
+				data = protocol27.recv_exact(client_socket, length).decode("utf-8")
 				logging.info(f"[SERVER] - message {data} received from client {client_address}")
 
 				# send EVENT to Server_gui to display it in "Receive" text field
